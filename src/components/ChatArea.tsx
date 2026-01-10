@@ -27,8 +27,10 @@ export function ChatArea() {
   const hasMessages = activeChat && activeChat.messages.length > 0;
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [activeChat?.messages]);
+    messagesEndRef.current?.scrollIntoView({
+      behavior: isGenerating ? 'instant' : 'smooth'
+    });
+  }, [activeChat?.messages.length, isGenerating]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,11 +94,12 @@ export function ChatArea() {
           </div>
         ) : (
           <div className="flex flex-col gap-1 max-w-3xl mx-auto w-full px-2 pt-4">
-            {activeChat.messages.map((message) => (
+            {activeChat.messages.map((message, index) => (
               <Message
                 key={message.id}
                 message={message}
                 onRetry={message.error ? () => handleRetry(message.id) : undefined}
+                isStreaming={isGenerating && index === activeChat.messages.length - 1 && message.role === 'assistant'}
               />
             ))}
             <div ref={messagesEndRef} />

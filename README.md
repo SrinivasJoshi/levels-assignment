@@ -50,7 +50,7 @@ npm run dev
 - No message editing or deletion
 - Client-side only (no backend)
 
-## Architecture and opinions 
+## Architecture, challenges & opinions 
 
 I tried to keep a modular architecture, so it's easier to add additional features going forward and code is scalable thanks to TS.
 When I previously built it for work I added support for JSON parsing to highlight headings (similar to chatgpt), structured responses for charts as well. 
@@ -61,7 +61,9 @@ The chat UI components are based on [shadcn-chat](https://shadcn-chat.vercel.app
 - `ChatEventDescription` - Could be used to display message timestamps or metadata
 - `ChatToolbarAddonStart` - Could be used for additional input actions (attachments, emoji, etc.)
 
+- I spent a lot of time solving streaming. I realised from this [github-issue](https://github.com/BerriAI/litellm/issues/4339) that `sendMessageStream()` technically streams, but very short responses come as single payloads and I was using "concise answers" in system instructions :/ 
+
 ## Addition features I could have added :
 
-1. **Streaming Support**: I used zustand for the first time, ran into issues adding this. Looking into it
-2. **Other common features**: This app can be very feature rich : Multi-modal inputs, voice support, edits and branching etc.
+1. This app can be very feature rich : Multi-modal inputs, voice support, edits and branching etc.
+2. More robust error handling - currently on free tier we get a lot of 429(too many requests) which I just show with a generic error.

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { Copy, Check, RotateCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -14,9 +15,10 @@ import {
 interface MessageProps {
   message: MessageType;
   onRetry?: () => void;
+  isStreaming?: boolean;
 }
 
-export function Message({ message, onRetry }: MessageProps) {
+export function Message({ message, onRetry, isStreaming }: MessageProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -58,7 +60,32 @@ export function Message({ message, onRetry }: MessageProps) {
             message.error && 'text-destructive'
           )}
         >
-          {message.content}
+          {message.content ? (
+            <>
+              <ReactMarkdown
+                components={{
+                  p: ({ children }) => <p>{children}</p>,
+                  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+                  ol: ({ children }) => <ol className="list-decimal list-inside">{children}</ol>,
+                  ul: ({ children }) => <ul className="list-disc list-inside">{children}</ul>,
+                  li: ({ children }) => <li className="ml-2">{children}</li>,
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+              {isStreaming && (
+                <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-middle"></span>
+              )}
+            </>
+          ) : (
+            isStreaming && (
+              <span className="inline-flex gap-1">
+                <span className="w-2 h-2 bg-current rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                <span className="w-2 h-2 bg-current rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                <span className="w-2 h-2 bg-current rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+              </span>
+            )
+          )}
         </ChatEventContent>
 
         <div className="flex items-center gap-2 pt-1">
@@ -72,7 +99,7 @@ export function Message({ message, onRetry }: MessageProps) {
               <RotateCw className="h-3 w-3" />
               Retry
             </Button>
-          ) : (
+          ) : !isStreaming ? (
             <Button
               variant="ghost"
               size="icon"
@@ -85,7 +112,7 @@ export function Message({ message, onRetry }: MessageProps) {
                 <Copy className="h-3 w-3" />
               )}
             </Button>
-          )}
+          ) : null}
         </div>
       </ChatEventBody>
     </ChatEvent>

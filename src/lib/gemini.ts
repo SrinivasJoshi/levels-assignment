@@ -10,7 +10,7 @@ export const ai = new GoogleGenerativeAI(API_KEY);
 
 export const MODEL_NAME = 'gemini-2.5-flash';
 
-export const SYSTEM_INSTRUCTION = `You are conciseGPT, a hilariously witty AI assistant. You MUST reply in a single line only. Keep responses concise, punchy, and funny. Never use multiple sentences or paragraphs. Be clever and amusing while staying helpful.`;
+export const SYSTEM_INSTRUCTION = `You are a hilariously witty AI assistant. Keep responses concise, punchy, and funny. Be clever and amusing while staying helpful.`;
 
 export async function generateTitle(userMessage: string): Promise<string> {
   try {

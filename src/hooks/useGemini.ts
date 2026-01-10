@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ai, MODEL_NAME, SYSTEM_INSTRUCTION, generateTitle } from '@/lib/gemini';
 import { useChatStore } from '@/store/chat-store';
 import type { Message } from '@/types';
@@ -41,19 +42,42 @@ export function useGemini() {
           parts: [{ text: m.content }],
         }));
 
+
       const model = ai.getGenerativeModel({
         model: MODEL_NAME,
         systemInstruction: SYSTEM_INSTRUCTION,
       });
 
       const chat = model.startChat({ history });
-      const result = await chat.sendMessage(userMessage);
+      const result = await chat.sendMessageStream(userMessage);
 
-      const fullText = result.response.text();
+      let accumulatedText = '';
+      let chunkCount = 0;
 
-      updateMessage(chatId, assistantMsgId, {
-        content: fullText,
-      });
+      // Collect all chunks first (Gemini sends short responses as single chunk)
+      for await (const chunk of result.stream) {
+        chunkCount++;
+        const chunkText = chunk.text();
+        accumulatedText += chunkText;
+      }
+
+      const words = accumulatedText.split(' ');
+      let displayedText = '';
+
+      for (let i = 0; i < words.length; i++) {
+        displayedText += (i === 0 ? '' : ' ') + words[i];
+
+
+        flushSync(() => {
+          updateMessage(chatId, assistantMsgId, {
+            content: displayedText,
+          });
+        });
+
+        if (i < words.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      }
 
       if (isFirstMessage) {
         const title = await generateTitle(userMessage);
@@ -102,13 +126,35 @@ export function useGemini() {
       });
 
       const chat = model.startChat({ history });
-      const result = await chat.sendMessage(userMessage.content);
+      const result = await chat.sendMessageStream(userMessage.content);
 
-      const fullText = result.response.text();
+      let accumulatedText = '';
+      let chunkCount = 0;
 
-      updateMessage(chatId, messageId, {
-        content: fullText,
-      });
+      // Collect all chunks first (Gemini sends short responses as single chunk)
+      for await (const chunk of result.stream) {
+        chunkCount++;
+        const chunkText = chunk.text();
+        accumulatedText += chunkText;
+      }
+
+      const words = accumulatedText.split(' ');
+      let displayedText = '';
+
+      for (let i = 0; i < words.length; i++) {
+        displayedText += (i === 0 ? '' : ' ') + words[i];
+
+        // Force synchronous render to prevent React batching
+        flushSync(() => {
+          updateMessage(chatId, messageId, {
+            content: displayedText,
+          });
+        });
+
+        if (i < words.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      }
     } catch (error) {
       updateMessage(chatId, messageId, {
         content: 'Failed to get response. Click retry to try again.',
