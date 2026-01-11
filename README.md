@@ -67,3 +67,4 @@ The chat UI components are based on [shadcn-chat](https://shadcn-chat.vercel.app
 
 1. This app can be very feature rich : Multi-modal inputs, voice support, edits and branching etc.
 2. More robust error handling - currently on free tier we get a lot of 429(too many requests) which I just show with a generic error.
+3. A unified design system - currently the codebase has a mix of components, we can improve this to have consistent styling. 
